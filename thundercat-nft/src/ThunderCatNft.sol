@@ -93,6 +93,10 @@ contract ThunderCatNft is
         isMintable = !isMintable;
     }
 
+    function setReveal() external onlyOwner {
+        isRevealed = !isRevealed;
+    }
+
     function setBaseURI(string memory baseURI) external onlyOwner {
         baseTokenURI = baseURI;
     }
