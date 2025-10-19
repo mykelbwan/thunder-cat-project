@@ -1,0 +1,99 @@
+<script lang="ts">
+  import WebApp from "@twa-dev/sdk";
+  import Vector from "../public/Vector.svg";
+  import currency from "../public/currency.png";
+  import fire from "../public/Clip path group.svg";
+  import Nav from "../components/Nav.svelte";
+  import { onMount } from "svelte";
+  import { env } from "$env/dynamic/public";
+
+  interface GameStats {
+    total_xp: number;
+    total_taps: number;
+  }
+
+  const BASE_URL = `${env.PUBLIC_API_BASE_URL}/api/game`;
+  let displayName: string = "";
+  let stats: GameStats;
+
+  onMount(async () => {
+    if (window.Telegram?.WebApp) {
+      WebApp.ready();
+      const user = WebApp.initDataUnsafe.user;
+      if (user) displayName = user.username || user.first_name;
+    } else if (!window.Telegram?.WebApp) {
+      window.location.href = `${env.PUBLIC_TG_BOT_LINK}`;
+    }
+
+    stats = await gameStats();
+  });
+
+  async function handleTap() {
+    if (stats.total_taps > 0) {
+      const res = await fetch(`${BASE_URL}/tap`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ display_name: displayName }),
+      });
+
+      if (res.ok) await gameStats();
+    }
+  }
+
+  async function gameStats(): Promise<GameStats> {
+    const res = await fetch(`${BASE_URL}/stats`);
+    return (await res.json()) as GameStats;
+  }
+</script>
+
+<div
+  class="flex flex-col justify-between bg-gradient-to-b from-[#1C2936] to-[#181F26] font-[gilroy] w-[360px] h-[800px] mx-auto"
+>
+  <div class="flex flex-col items-center mt-8">
+    <div class="font-medium text-base leading-[100%] text-[#717A84]">
+      your balance
+    </div>
+
+    <div class="flex mt-[2px] gap-2 items-center">
+      <img src={Vector} alt="vector" class="w-[32px] h-[32px]" />
+      <span class="font-semibold text-[32px] tracking-[4%] text-[#F0F4FA]">
+        {#if stats}
+          {stats.total_xp?.toLocaleString()}
+        {:else}
+          <span class="font-semibold text-[32px] tracking-[4%] text-[#F0F4FA]">
+            0
+          </span>
+        {/if}
+      </span>
+    </div>
+
+    <button
+      on:click={handleTap}
+      disabled={stats?.total_taps == 0}
+      class="w-[300px] h-[300px] mt-24"
+    >
+      <img src={currency} alt="currency symbol" />
+    </button>
+
+    <div class="flex gap-2 mt-28 text-center items-center">
+      <img src={fire} alt="fire emoji" class="w-[18px] h-[18px]" />
+      <div class="flex items-center mt-1">
+        <span class="font-semibold text-[18px] text-white">
+          {env.PUBLIC_MAX_TAPS_PER_DAY?.toLocaleString()}
+        </span>
+        <span class="text-white text-[18px] mx-0.5">/</span>
+        <span class="font-semibold text-[18px] text-white">
+          {#if stats}
+            {stats.total_taps?.toLocaleString()}
+          {:else}
+            1000
+          {/if}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[360px]">
+    <Nav />
+  </div>
+</div>
