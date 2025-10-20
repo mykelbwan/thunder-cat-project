@@ -1,5 +1,5 @@
 <script lang="ts">
-  import WebApp from "@twa-dev/sdk";
+  export const prerender = false;
   import Vector from "../public/Vector.svg";
   import currency from "../public/currency.png";
   import fire from "../public/Clip path group.svg";
@@ -17,12 +17,19 @@
   let stats: GameStats;
 
   onMount(async () => {
-    if (window.Telegram?.WebApp) {
-      WebApp.ready();
-      const user = WebApp.initDataUnsafe.user;
+    if (typeof window !== "undefined" && window.Telegram?.WebApp) {
+      const tg = window.Telegram.WebApp;
+      const urlParams = new URLSearchParams(window.location.search);
+      const initDataFromUrl = urlParams.get("init_data");
+      tg.ready();
+      tg.initData ? tg.initData : initDataFromUrl || null;
+      const user = tg.initDataUnsafe?.user;
       if (user) displayName = user.username || user.first_name;
-    } else if (!window.Telegram?.WebApp) {
-      window.location.href = `${env.PUBLIC_TG_BOT_LINK}`;
+    } else {
+      // redirect only if not in Telegram WebApp
+      if (typeof window !== "undefined") {
+        window.location.href = env.PUBLIC_TG_BOT_LINK;
+      }
     }
 
     stats = await gameStats();

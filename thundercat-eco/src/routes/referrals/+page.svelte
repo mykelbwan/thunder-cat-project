@@ -1,5 +1,5 @@
 <script lang="ts">
-  import WebApp from "@twa-dev/sdk";
+  export const prerender = false;
   import { onMount, tick } from "svelte";
   import { fade } from "svelte/transition";
   import Nav from "../../components/Nav.svelte";
@@ -7,6 +7,8 @@
   import blue_vector from "../../public/Blue-Vector.svg";
   import mascot from "../../public/profile.png";
   import { env } from "$env/dynamic/public";
+
+  export const ssr = false;
 
   interface GetStats {
     referral_count: string;
@@ -30,9 +32,13 @@
   let top10Ref: Top10Ref[] = [];
 
   onMount(async () => {
-    if (window.Telegram?.WebApp) {
-      WebApp.ready();
-    } else if (!window.Telegram?.WebApp) {
+    if (typeof window !== "undefined" && window.Telegram?.WebApp) {
+      const tg = window.Telegram.WebApp;
+      const urlParams = new URLSearchParams(window.location.search);
+      const initDataFromUrl = urlParams.get("init_data");
+      tg.ready();
+      tg.initData ? tg.initData : initDataFromUrl || null;
+    } else if (typeof window !== "undefined") {
       window.location.href = `${env.PUBLIC_TG_BOT_LINK}`;
     }
 
