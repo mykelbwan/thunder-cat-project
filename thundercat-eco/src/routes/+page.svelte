@@ -18,8 +18,11 @@
   let initData: any = null;
 
   onMount(async () => {
-    if (typeof window !== "undefined" && window.Telegram?.WebApp) {
-      const tg = window.Telegram.WebApp;
+    if (typeof window === "undefined") return;
+
+    const tg = window?.Telegram?.WebApp;
+
+    if (tg) {
       const urlParams = new URLSearchParams(window.location.search);
       const initDataFromUrl = urlParams.get("init_data");
       tg.ready();
@@ -27,12 +30,9 @@
       initData = tg.initData ? tg.initData : initDataFromUrl || null;
       const user = tg.initDataUnsafe?.user || null;
       if (!user) return;
-      if (user) displayName = user.username || user.first_name;
-    } else {
-      // redirect only if not in Telegram WebApp
-      if (typeof window !== "undefined") {
-        window.location.href = env.PUBLIC_TG_BOT_LINK;
-      }
+      displayName = user.username || user.first_name;
+    } else if (!window.location.href.includes(env.PUBLIC_TG_BOT_LINK)) {
+      window.location.href = env.PUBLIC_TG_BOT_LINK;
     }
 
     stats = await gameStats();

@@ -33,18 +33,22 @@
   let initData: any = null;
 
   onMount(async () => {
-    if (typeof window !== "undefined" && window.Telegram?.WebApp) {
-      const tg = window.Telegram.WebApp;
+    if (typeof window === "undefined") return;
+
+    const tg = window?.Telegram?.WebApp;
+
+    if (tg) {
       const urlParams = new URLSearchParams(window.location.search);
       const initDataFromUrl = urlParams.get("init_data");
+      const userData = tg.initDataUnsafe.user;
+
+      if (!userData) return;
 
       tg.ready();
       tg.expand();
       initData = tg.initData ? tg.initData : initDataFromUrl || null;
-      const userData = tg.initDataUnsafe.user;
-      if (!userData) return;
-    } else if (typeof window !== "undefined") {
-      window.location.href = `${env.PUBLIC_TG_BOT_LINK}`;
+    } else if (!window.location.href.includes(env.PUBLIC_TG_BOT_LINK)) {
+      window.location.href = env.PUBLIC_TG_BOT_LINK;
     }
 
     stats = await getStats();
