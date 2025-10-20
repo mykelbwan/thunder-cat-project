@@ -30,14 +30,19 @@
   let stats: GetStats;
   let total: GetTotal;
   let top10Ref: Top10Ref[] = [];
+  let initData: any = null;
 
   onMount(async () => {
     if (typeof window !== "undefined" && window.Telegram?.WebApp) {
       const tg = window.Telegram.WebApp;
       const urlParams = new URLSearchParams(window.location.search);
       const initDataFromUrl = urlParams.get("init_data");
+
       tg.ready();
-      tg.initData ? tg.initData : initDataFromUrl || null;
+      tg.expand();
+      initData = tg.initData ? tg.initData : initDataFromUrl || null;
+      const userData = tg.initDataUnsafe.user;
+      if (!userData) return;
     } else if (typeof window !== "undefined") {
       window.location.href = `${env.PUBLIC_TG_BOT_LINK}`;
     }
@@ -48,19 +53,37 @@
   });
 
   async function getStats(): Promise<GetStats> {
-    const res = await fetch(`${BASE_URL}/stats`);
+    const res = await fetch(`${BASE_URL}/stats`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Telegram-Init-Data": initData || "",
+      },
+    });
     if (!res.ok) throw new Error("Failed to fetch stats");
     return (await res.json()) as GetStats;
   }
 
   async function getTotal(): Promise<GetTotal> {
-    const res = await fetch(`${BASE_URL}/total`);
+    const res = await fetch(`${BASE_URL}/total`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Telegram-Init-Data": initData || "",
+      },
+    });
     if (res.ok) throw new Error("Failed to fetch total");
     return (await res.json()) as GetTotal;
   }
 
   async function getTop10Ref(): Promise<Top10Ref[]> {
-    const res = await fetch(`${BASE_URL}/top-referrals`);
+    const res = await fetch(`${BASE_URL}/top-referrals`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Telegram-Init-Data": initData || "",
+      },
+    });
     if (!res.ok) throw new Error("Failed to fetch top 10 ref");
     return (await res.json()) as Top10Ref[];
   }
@@ -70,8 +93,7 @@
     copied = true;
     // Wait for DOM update, then reset message after 2s
     await tick();
-    const i = setTimeout(() => (copied = false), 2000);
-    clearInterval(i);
+    setTimeout(() => (copied = false), 2000);
   }
 </script>
 

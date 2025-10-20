@@ -15,6 +15,7 @@
   const BASE_URL = `${env.PUBLIC_API_BASE_URL}/api/game`;
   let displayName: string = "";
   let stats: GameStats;
+  let initData: any = null;
 
   onMount(async () => {
     if (typeof window !== "undefined" && window.Telegram?.WebApp) {
@@ -22,8 +23,10 @@
       const urlParams = new URLSearchParams(window.location.search);
       const initDataFromUrl = urlParams.get("init_data");
       tg.ready();
-      tg.initData ? tg.initData : initDataFromUrl || null;
-      const user = tg.initDataUnsafe?.user;
+      tg.expand();
+      initData = tg.initData ? tg.initData : initDataFromUrl || null;
+      const user = tg.initDataUnsafe?.user || null;
+      if (!user) return;
       if (user) displayName = user.username || user.first_name;
     } else {
       // redirect only if not in Telegram WebApp
@@ -39,7 +42,10 @@
     if (stats.total_taps > 0) {
       const res = await fetch(`${BASE_URL}/tap`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Telegram-Init-Data": initData || "",
+        },
         body: JSON.stringify({ display_name: displayName }),
       });
 
@@ -48,7 +54,13 @@
   }
 
   async function gameStats(): Promise<GameStats> {
-    const res = await fetch(`${BASE_URL}/stats`);
+    const res = await fetch(`${BASE_URL}/stats`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Telegram-Init-Data": initData || "",
+      },
+    });
     return (await res.json()) as GameStats;
   }
 </script>

@@ -11,12 +11,6 @@ declare global {
     // interface Platform {}
   }
 
-  // interface Window {
-  //   Telegram?: {
-  //     WebApp?: typeof WebApp;
-  //   };
-  // }
-
   interface Window {
     Telegram?: {
       WebApp?: typeof WebApp;
