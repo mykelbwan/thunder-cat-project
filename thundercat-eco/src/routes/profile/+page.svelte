@@ -1,5 +1,5 @@
 <script lang="ts">
-  export const prerender = false;
+  // export const prerender = false;
   import { onMount } from "svelte";
   import Nav from "../../components/Nav.svelte";
   import RadiantBG from "../../components/RadiantBG.svelte";

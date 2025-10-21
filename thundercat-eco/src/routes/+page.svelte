@@ -1,5 +1,5 @@
 <script lang="ts">
-  export const prerender = false;
+  // export const prerender = false;
   import Vector from "../public/Vector.svg";
   import currency from "../public/currency.png";
   import fire from "../public/Clip path group.svg";
@@ -13,26 +13,21 @@
   }
 
   const BASE_URL = `${env.PUBLIC_API_BASE_URL}/api/game`;
-  let displayName: string = "";
   let stats: GameStats;
-  let initData: any = null;
 
   onMount(async () => {
-    if (typeof window === "undefined") return;
-
     const tg = window?.Telegram?.WebApp;
 
     if (tg) {
-      const urlParams = new URLSearchParams(window.location.search);
-      const initDataFromUrl = urlParams.get("init_data");
       tg.ready();
       tg.expand();
-      initData = tg.initData ? tg.initData : initDataFromUrl || null;
+
       const user = tg.initDataUnsafe?.user || null;
       if (!user) return;
-      displayName = user.username || user.first_name;
     } else if (!window.location.href.includes(env.PUBLIC_TG_BOT_LINK)) {
-      window.location.href = env.PUBLIC_TG_BOT_LINK;
+      if (env.PUBLIC_TG_BOT_LINK) {
+        window.location.href = env.PUBLIC_TG_BOT_LINK;
+      }
     }
 
     stats = await gameStats();
@@ -40,6 +35,16 @@
 
   async function handleTap() {
     if (stats.total_taps > 0) {
+      const tg = window.Telegram?.WebApp;
+      const urlParams = new URLSearchParams(window.location.search);
+      const initDataFromUrl = urlParams.get("init_data");
+      const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
+      const user = tg?.initDataUnsafe.user;
+
+      if (!user) return;
+
+      const displayName = user?.username || user?.first_name;
+
       const res = await fetch(`${BASE_URL}/tap`, {
         method: "POST",
         headers: {
@@ -54,6 +59,11 @@
   }
 
   async function gameStats(): Promise<GameStats> {
+    const tg = window.Telegram?.WebApp;
+    const urlParams = new URLSearchParams(window.location.search);
+    const initDataFromUrl = urlParams.get("init_data");
+    const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
+
     const res = await fetch(`${BASE_URL}/stats`, {
       method: "GET",
       headers: {

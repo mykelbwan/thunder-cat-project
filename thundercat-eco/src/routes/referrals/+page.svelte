@@ -1,5 +1,5 @@
 <script lang="ts">
-  export const prerender = false;
+  // export const prerender = false;
   import { onMount, tick } from "svelte";
   import { fade } from "svelte/transition";
   import Nav from "../../components/Nav.svelte";
@@ -30,25 +30,21 @@
   let stats: GetStats;
   let total: GetTotal;
   let top10Ref: Top10Ref[] = [];
-  let initData: any = null;
 
   onMount(async () => {
-    if (typeof window === "undefined") return;
-
     const tg = window?.Telegram?.WebApp;
 
     if (tg) {
-      const urlParams = new URLSearchParams(window.location.search);
-      const initDataFromUrl = urlParams.get("init_data");
       const userData = tg.initDataUnsafe.user;
 
       if (!userData) return;
 
       tg.ready();
       tg.expand();
-      initData = tg.initData ? tg.initData : initDataFromUrl || null;
     } else if (!window.location.href.includes(env.PUBLIC_TG_BOT_LINK)) {
-      window.location.href = env.PUBLIC_TG_BOT_LINK;
+      if (env.PUBLIC_TG_BOT_LINK) {
+        window.location.href = env.PUBLIC_TG_BOT_LINK;
+      }
     }
 
     stats = await getStats();
@@ -57,6 +53,11 @@
   });
 
   async function getStats(): Promise<GetStats> {
+    const tg = window.Telegram?.WebApp;
+    const urlParams = new URLSearchParams(window.location.search);
+    const initDataFromUrl = urlParams.get("init_data");
+    const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
+
     const res = await fetch(`${BASE_URL}/stats`, {
       method: "GET",
       headers: {
@@ -69,6 +70,11 @@
   }
 
   async function getTotal(): Promise<GetTotal> {
+    const tg = window.Telegram?.WebApp;
+    const urlParams = new URLSearchParams(window.location.search);
+    const initDataFromUrl = urlParams.get("init_data");
+    const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
+
     const res = await fetch(`${BASE_URL}/total`, {
       method: "GET",
       headers: {
@@ -81,6 +87,11 @@
   }
 
   async function getTop10Ref(): Promise<Top10Ref[]> {
+    const tg = window.Telegram?.WebApp;
+    const urlParams = new URLSearchParams(window.location.search);
+    const initDataFromUrl = urlParams.get("init_data");
+    const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
+
     const res = await fetch(`${BASE_URL}/top-referrals`, {
       method: "GET",
       headers: {
