@@ -16,30 +16,34 @@
   let stats: GameStats;
 
   onMount(async () => {
-    const tg = window?.Telegram?.WebApp;
+    const tg = (window as any)?.Telegram?.WebApp;
 
     if (tg) {
       tg.ready();
       tg.expand();
 
-      const user = tg.initDataUnsafe?.user || null;
+      const user = tg.initDataUnsafe?.user;
       if (!user) return;
-    } else if (!window.location.href.includes(env.PUBLIC_TG_BOT_LINK)) {
-      if (env.PUBLIC_TG_BOT_LINK) {
-        window.location.href = env.PUBLIC_TG_BOT_LINK;
-      }
+    } else if (env.PUBLIC_TG_BOT_LINK) {
+      window.location.href = env.PUBLIC_TG_BOT_LINK;
     }
 
     stats = await gameStats();
   });
 
+  function resolveInitDataHeader(): string {
+    const tg = (window as any).Telegram?.WebApp;
+    const urlParams = new URLSearchParams(window.location.search);
+    const initDataFromUrl = urlParams.get("init_data") || "";
+    return tg && tg.initData ? tg.initData : initDataFromUrl || "";
+  }
+
   async function handleTap() {
     if (stats.total_taps > 0) {
-      const tg = window.Telegram?.WebApp;
-      const urlParams = new URLSearchParams(window.location.search);
-      const initDataFromUrl = urlParams.get("init_data");
-      const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
-      const user = tg?.initDataUnsafe.user;
+      const tg = (window as any).Telegram?.WebApp;
+      if (!tg) return { initData: null, user: null };
+      const initData = resolveInitDataHeader();
+      const user = tg.initDataUnsafe.user;
 
       if (!user) return;
 
@@ -59,11 +63,7 @@
   }
 
   async function gameStats(): Promise<GameStats> {
-    const tg = window.Telegram?.WebApp;
-    const urlParams = new URLSearchParams(window.location.search);
-    const initDataFromUrl = urlParams.get("init_data");
-    const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
-
+    const initData = resolveInitDataHeader();
     const res = await fetch(`${BASE_URL}/stats`, {
       method: "GET",
       headers: {

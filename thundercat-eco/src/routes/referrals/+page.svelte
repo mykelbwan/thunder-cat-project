@@ -32,19 +32,16 @@
   let top10Ref: Top10Ref[] = [];
 
   onMount(async () => {
-    const tg = window?.Telegram?.WebApp;
-
+    const tg = (window as any).Telegram?.WebApp;
     if (tg) {
-      const userData = tg.initDataUnsafe.user;
+      const user = tg.initDataUnsafe.user;
 
-      if (!userData) return;
+      if (!user) return;
 
       tg.ready();
       tg.expand();
-    } else if (!window.location.href.includes(env.PUBLIC_TG_BOT_LINK)) {
-      if (env.PUBLIC_TG_BOT_LINK) {
-        window.location.href = env.PUBLIC_TG_BOT_LINK;
-      }
+    } else if (env.PUBLIC_TG_BOT_LINK) {
+      window.location.href = env.PUBLIC_TG_BOT_LINK;
     }
 
     stats = await getStats();
@@ -52,12 +49,15 @@
     top10Ref = await getTop10Ref();
   });
 
-  async function getStats(): Promise<GetStats> {
-    const tg = window.Telegram?.WebApp;
+  function resolveInitDataHeader(): string {
+    const tg = (window as any).Telegram?.WebApp;
     const urlParams = new URLSearchParams(window.location.search);
-    const initDataFromUrl = urlParams.get("init_data");
-    const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
+    const initDataFromUrl = urlParams.get("init_data") || "";
+    return tg && tg.initData ? tg.initData : initDataFromUrl || "";
+  }
 
+  async function getStats(): Promise<GetStats> {
+    const initData = resolveInitDataHeader();
     const res = await fetch(`${BASE_URL}/stats`, {
       method: "GET",
       headers: {
@@ -70,11 +70,7 @@
   }
 
   async function getTotal(): Promise<GetTotal> {
-    const tg = window.Telegram?.WebApp;
-    const urlParams = new URLSearchParams(window.location.search);
-    const initDataFromUrl = urlParams.get("init_data");
-    const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
-
+    const initData = resolveInitDataHeader();
     const res = await fetch(`${BASE_URL}/total`, {
       method: "GET",
       headers: {
@@ -87,11 +83,7 @@
   }
 
   async function getTop10Ref(): Promise<Top10Ref[]> {
-    const tg = window.Telegram?.WebApp;
-    const urlParams = new URLSearchParams(window.location.search);
-    const initDataFromUrl = urlParams.get("init_data");
-    const initData = tg?.initData ? tg.initData : initDataFromUrl || null;
-
+    const initData = resolveInitDataHeader();
     const res = await fetch(`${BASE_URL}/top-referrals`, {
       method: "GET",
       headers: {
