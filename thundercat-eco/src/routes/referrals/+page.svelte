@@ -28,73 +28,42 @@
   let total: GetTotal;
   let top10Ref: Top10Ref[] = [];
 
-  // onMount(async () => {
-  //   const tg = window.Telegram?.WebApp;
-
-  //   try {
-  //     if (tg) {
-  //       const user = tg?.initDataUnsafe?.user;
-
-  //       if (!user) return;
-
-  //       tg.ready();
-  //       tg.expand();
-  //     } else {
-  //       console.warn("Not running inside Telegram WebApp");
-  //       // if (env.PUBLIC_TG_BOT_LINK) window.location.href = env.PUBLIC_TG_BOT_LINK;
-  //     }
-
-  //     stats = await getStats();
-  //     total = await getTotal();
-  //     top10Ref = await getTop10Ref();
-  //   } catch (e) {
-  //     console.log(e);
-  //   }
-  // });
-
   onMount(async () => {
     let tg = window.Telegram?.WebApp;
 
-    if (!tg) {
-      console.warn("Mocking Telegram WebApp for local testing");
-      (window as any).Telegram = {
-        WebApp: {
-          initData: "mock_init_data",
-          initDataUnsafe: { user: { id: 123, username: "dev_user" } },
-          ready: () => console.log("Mock ready()"),
-          expand: () => console.log("Mock expand()"),
-        },
-      };
-      tg = window?.Telegram?.WebApp;
+    if (tg) {
+      await tick();
+      tg.ready();
+      tg.expand();
+    }
+
+    const initData = getInitData();
+
+    if (!initData) {
+      alert("This app must be opened in Telegram");
+      return;
     }
 
     try {
-      (tg as any).ready();
-      (tg as any).expand();
-
-      const user = tg?.initDataUnsafe?.user;
-      if (!user) {
-        console.warn("No Telegram user found");
-        return;
-      }
-
       stats = await getStats();
       total = await getTotal();
       top10Ref = await getTop10Ref();
     } catch (e) {
-      console.error("Error initializing Telegram WebApp:", e);
+      console.error("Error referral page", e);
     }
   });
 
-  function resolveInitDataHeader(): string {
+  function getInitData(): string | null {
     const tg = window.Telegram?.WebApp;
+    if (tg && tg.initData && tg.initData.length > 0) {
+      return tg.initData;
+    }
     const urlParams = new URLSearchParams(window.location.search);
-    const initDataFromUrl = urlParams.get("init_data") || "";
-    return tg?.initData || initDataFromUrl || "mock_init_data";
+    return urlParams.get("init_data") || null;
   }
 
   async function getStats(): Promise<GetStats> {
-    const initData = resolveInitDataHeader();
+    const initData = getInitData();
     const res = await fetch(`${BASE_URL}/stats`, {
       method: "GET",
       headers: {
@@ -107,7 +76,7 @@
   }
 
   async function getTotal(): Promise<GetTotal> {
-    const initData = resolveInitDataHeader();
+    const initData = getInitData();
     const res = await fetch(`${BASE_URL}/total`, {
       method: "GET",
       headers: {
@@ -120,7 +89,7 @@
   }
 
   async function getTop10Ref(): Promise<Top10Ref[]> {
-    const initData = resolveInitDataHeader();
+    const initData = getInitData();
     const res = await fetch(`${BASE_URL}/top-referrals`, {
       method: "GET",
       headers: {

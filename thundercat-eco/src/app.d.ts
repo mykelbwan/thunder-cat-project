@@ -11,24 +11,24 @@ declare global {
     // interface Platform {}
   }
 
-  // interface Window {
-  //   Telegram?: {
-  //     WebApp?: WebApp;
-  //   };
-  // }
-
-  interface TelegramWebApp {
-    initData?: string;
-    initDataUnsafe?: { user?: any };
-    ready?: () => void;
-    expand?: () => void;
-  }
-
   interface Window {
     Telegram?: {
-      WebApp?: TelegramWebApp;
+      WebApp?: WebApp;
     };
   }
+
+  // interface TelegramWebApp {
+  //   initData?: string;
+  //   initDataUnsafe?: { user?: any };
+  //   ready?: () => void;
+  //   expand?: () => void;
+  // }
+
+  // interface Window {
+  //   Telegram?: {
+  //     WebApp?: TelegramWebApp;
+  //   };
+  // }
 }
 
 export {};

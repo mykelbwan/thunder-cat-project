@@ -3,7 +3,7 @@
   import currency from "../public/currency.png";
   import fire from "../public/Clip path group.svg";
   import Nav from "../components/Nav.svelte";
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { env } from "$env/dynamic/public";
 
   interface GameStats {
@@ -14,60 +14,38 @@
   const BASE_URL = `${env.PUBLIC_API_BASE_URL}/api/game`;
   let stats: GameStats;
 
-  // onMount(async () => {
-  //   const tg = window.Telegram?.WebApp;
-  //   if (tg) {
-  //     (tg as any).ready();
-  //     (tg as any).expand();
-
-  //     const user = tg.initDataUnsafe?.user;
-
-  //     if (!user) return;
-  //   } else {
-  //     console.warn("Not running inside Telegram WebApp");
-  //     // if (env.PUBLIC_TG_BOT_LINK) window.location.href = env.PUBLIC_TG_BOT_LINK;
-  //   }
-
-  //   stats = await gameStats();
-  // });
-
   onMount(async () => {
     let tg = window.Telegram?.WebApp;
 
-    if (!tg) {
-      console.warn("Mocking Telegram WebApp for local testing");
-      (window as any).Telegram = {
-        WebApp: {
-          initData: "mock_init_data",
-          initDataUnsafe: { user: { id: 123, username: "dev_user" } },
-          ready: () => console.log("Mock ready()"),
-          expand: () => console.log("Mock expand()"),
-        },
-      };
-      tg = window?.Telegram?.WebApp;
+    //  Wait until Telegram SDK is ready
+    if (tg) {
+      await tick();
+      tg.ready();
+      tg.expand();
+    }
+
+    const initData = getInitData();
+    console.log("Init data present?", !!initData);
+
+    if (!initData) {
+      alert("This app must be opened in Telegram");
+      return;
     }
 
     try {
-      (tg as any).ready();
-      (tg as any).expand();
-
-      const user = tg?.initDataUnsafe?.user;
-      if (!user) {
-        console.warn("No Telegram user found");
-        return;
-      }
-
       stats = await gameStats();
     } catch (e) {
-      console.error("Error initializing Telegram WebApp:", e);
+      console.error("Error earn page", e);
     }
   });
 
-  function resolveInitDataHeader(): string {
+  function getInitData(): string | null {
     const tg = window.Telegram?.WebApp;
+    if (tg && tg.initData && tg.initData.length > 0) {
+      return tg.initData;
+    }
     const urlParams = new URLSearchParams(window.location.search);
-    const initDataFromUrl = urlParams.get("init_data") || "";
-    return tg?.initData || initDataFromUrl || "mock_init_data";
+    return urlParams.get("init_data") || null;
   }
 
   async function handleTap() {
@@ -76,7 +54,7 @@
 
       if (!tg) return;
 
-      const initData = resolveInitDataHeader();
+      const initData = getInitData();
       const user = tg?.initDataUnsafe?.user;
 
       if (!user) return;
@@ -97,7 +75,7 @@
   }
 
   async function gameStats(): Promise<GameStats> {
-    const initData = resolveInitDataHeader();
+    const initData = getInitData();
     const res = await fetch(`${BASE_URL}/stats`, {
       method: "GET",
       headers: {
