@@ -7,8 +7,14 @@
   import { env } from "$env/dynamic/public";
 
   interface GameStats {
-    total_xp: number;
-    total_taps: number;
+    user_id: number;
+    display_name: string;
+    xp: number;
+    level: number;
+    taps: number;
+    max_taps_per_day: number;
+    tap_reset_date: number;
+    last_tap: number;
   }
 
   const BASE_URL = `${env.PUBLIC_API_BASE_URL}/api/game`;
@@ -16,6 +22,7 @@
 
   onMount(async () => {
     let tg = window.Telegram?.WebApp;
+    console.log("base url:", BASE_URL);
 
     //  Wait until Telegram SDK is ready
     if (tg) {
@@ -25,7 +32,6 @@
     }
 
     const initData = getInitData();
-    console.log("Init data present?", !!initData);
 
     if (!initData) {
       alert("This app must be opened in Telegram");
@@ -34,6 +40,7 @@
 
     try {
       stats = await gameStats();
+      console.log("stats:", stats);
     } catch (e) {
       console.error("Error earn page", e);
     }
@@ -49,7 +56,7 @@
   }
 
   async function handleTap() {
-    if (stats.total_taps > 0) {
+    if (stats.taps > 0) {
       const tg = window.Telegram?.WebApp;
 
       if (!tg) return;
@@ -84,7 +91,11 @@
       },
     });
     if (!res.ok) throw new Error("Failed to get game stats");
-    return (await res.json()) as GameStats;
+
+    const json = await res.json();
+    console.log("game stats:", json);
+
+    return json.player as GameStats;
   }
 </script>
 
@@ -100,7 +111,7 @@
       <img src={Vector} alt="vector" class="w-[32px] h-[32px]" />
       <span class="font-semibold text-[32px] tracking-[4%] text-[#F0F4FA]">
         {#if stats}
-          {stats.total_xp?.toLocaleString()}
+          {stats.xp?.toLocaleString()}
         {:else}
           <span class="font-semibold text-[32px] tracking-[4%] text-[#F0F4FA]">
             0
@@ -111,7 +122,7 @@
 
     <button
       on:click={handleTap}
-      disabled={stats?.total_taps == 0}
+      disabled={stats?.taps == 0}
       class="w-[300px] h-[300px] mt-24"
     >
       <img src={currency} alt="currency symbol" />
@@ -121,12 +132,12 @@
       <img src={fire} alt="fire emoji" class="w-[18px] h-[18px]" />
       <div class="flex items-center mt-1">
         <span class="font-semibold text-[18px] text-white">
-          {env.PUBLIC_MAX_TAPS_PER_DAY?.toLocaleString()}
+          {stats?.max_taps_per_day.toLocaleString()}
         </span>
         <span class="text-white text-[18px] mx-0.5">/</span>
         <span class="font-semibold text-[18px] text-white">
           {#if stats}
-            {stats.total_taps?.toLocaleString()}
+            {stats.taps?.toLocaleString()}
           {:else}
             1000
           {/if}

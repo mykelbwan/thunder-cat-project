@@ -14,12 +14,13 @@
 
   interface GetTotal {
     total_referral_xp: number;
-    total_referral: number;
+    total_referrals: number;
   }
 
   interface Top10Ref {
     user_id: number;
-    earnings: number;
+    referral_name: string;
+    referral_earnings: number;
   }
 
   const BASE_URL = `${env.PUBLIC_API_BASE_URL}/api/referral`;
@@ -29,6 +30,7 @@
   let top10Ref: Top10Ref[] = [];
 
   onMount(async () => {
+    console.log("base url:", BASE_URL);
     let tg = window.Telegram?.WebApp;
 
     if (tg) {
@@ -46,8 +48,13 @@
 
     try {
       stats = await getStats();
+      console.log(stats);
+
       total = await getTotal();
+      console.log(total);
+
       top10Ref = await getTop10Ref();
+      console.log(top10Ref);
     } catch (e) {
       console.error("Error referral page", e);
     }
@@ -72,7 +79,10 @@
       },
     });
     if (!res.ok) throw new Error("Failed to fetch stats");
-    return (await res.json()) as GetStats;
+    const json = await res.json();
+    console.log("get stats:", json);
+
+    return json.data as GetStats;
   }
 
   async function getTotal(): Promise<GetTotal> {
@@ -85,7 +95,11 @@
       },
     });
     if (!res.ok) throw new Error("Failed to fetch total");
-    return (await res.json()) as GetTotal;
+
+    const json = await res.json();
+    console.log("get total:", json);
+
+    return json.data as GetTotal;
   }
 
   async function getTop10Ref(): Promise<Top10Ref[]> {
@@ -98,7 +112,11 @@
       },
     });
     if (!res.ok) throw new Error("Failed to fetch top 10 ref");
-    return (await res.json()) as Top10Ref[];
+
+    const json = await res.json();
+    console.log("top 10:", json);
+
+    return json.data as Top10Ref[];
   }
 
   async function handleCopy() {
@@ -230,7 +248,7 @@
             class="w-[46px] h-[13px] text-[#A6B7C9] font-semibold text-[11px] leading-[100%] tracking-[4%]"
           >
             {#if ref}
-              {ref.earnings?.toLocaleString()}
+              {ref.referral_earnings?.toLocaleString()}
             {/if}
           </span>
         </div>

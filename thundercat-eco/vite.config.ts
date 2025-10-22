@@ -7,4 +7,7 @@ export default defineConfig({
   server: {
     allowedHosts: ["familiarisingly-tinderlike-kenneth.ngrok-free.dev", "all"],
   },
+  esbuild: {
+    drop: [], // normally ['console', 'debugger']
+  },
 });
