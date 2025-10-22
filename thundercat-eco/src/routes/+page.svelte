@@ -1,5 +1,4 @@
 <script lang="ts">
-  // export const prerender = false;
   import Vector from "../public/Vector.svg";
   import currency from "../public/currency.png";
   import fire from "../public/Clip path group.svg";
@@ -15,35 +14,70 @@
   const BASE_URL = `${env.PUBLIC_API_BASE_URL}/api/game`;
   let stats: GameStats;
 
+  // onMount(async () => {
+  //   const tg = window.Telegram?.WebApp;
+  //   if (tg) {
+  //     (tg as any).ready();
+  //     (tg as any).expand();
+
+  //     const user = tg.initDataUnsafe?.user;
+
+  //     if (!user) return;
+  //   } else {
+  //     console.warn("Not running inside Telegram WebApp");
+  //     // if (env.PUBLIC_TG_BOT_LINK) window.location.href = env.PUBLIC_TG_BOT_LINK;
+  //   }
+
+  //   stats = await gameStats();
+  // });
+
   onMount(async () => {
-    const tg = (window as any)?.Telegram?.WebApp;
+    let tg = window.Telegram?.WebApp;
 
-    if (tg) {
-      tg.ready();
-      tg.expand();
-
-      const user = tg.initDataUnsafe?.user;
-      if (!user) return;
-    } else if (env.PUBLIC_TG_BOT_LINK) {
-      window.location.href = env.PUBLIC_TG_BOT_LINK;
+    if (!tg) {
+      console.warn("Mocking Telegram WebApp for local testing");
+      (window as any).Telegram = {
+        WebApp: {
+          initData: "mock_init_data",
+          initDataUnsafe: { user: { id: 123, username: "dev_user" } },
+          ready: () => console.log("Mock ready()"),
+          expand: () => console.log("Mock expand()"),
+        },
+      };
+      tg = window?.Telegram?.WebApp;
     }
 
-    stats = await gameStats();
+    try {
+      (tg as any).ready();
+      (tg as any).expand();
+
+      const user = tg?.initDataUnsafe?.user;
+      if (!user) {
+        console.warn("No Telegram user found");
+        return;
+      }
+
+      stats = await gameStats();
+    } catch (e) {
+      console.error("Error initializing Telegram WebApp:", e);
+    }
   });
 
   function resolveInitDataHeader(): string {
-    const tg = (window as any).Telegram?.WebApp;
+    const tg = window.Telegram?.WebApp;
     const urlParams = new URLSearchParams(window.location.search);
     const initDataFromUrl = urlParams.get("init_data") || "";
-    return tg && tg.initData ? tg.initData : initDataFromUrl || "";
+    return tg?.initData || initDataFromUrl || "mock_init_data";
   }
 
   async function handleTap() {
     if (stats.total_taps > 0) {
-      const tg = (window as any).Telegram?.WebApp;
-      if (!tg) return { initData: null, user: null };
+      const tg = window.Telegram?.WebApp;
+
+      if (!tg) return;
+
       const initData = resolveInitDataHeader();
-      const user = tg.initDataUnsafe.user;
+      const user = tg?.initDataUnsafe?.user;
 
       if (!user) return;
 
@@ -71,6 +105,7 @@
         "X-Telegram-Init-Data": initData || "",
       },
     });
+    if (!res.ok) throw new Error("Failed to get game stats");
     return (await res.json()) as GameStats;
   }
 </script>

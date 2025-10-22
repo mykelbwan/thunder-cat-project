@@ -1,5 +1,4 @@
 <script lang="ts">
-  // export const prerender = false;
   import { onMount, tick } from "svelte";
   import { fade } from "svelte/transition";
   import Nav from "../../components/Nav.svelte";
@@ -7,8 +6,6 @@
   import blue_vector from "../../public/Blue-Vector.svg";
   import mascot from "../../public/profile.png";
   import { env } from "$env/dynamic/public";
-
-  export const ssr = false;
 
   interface GetStats {
     referral_count: string;
@@ -31,29 +28,69 @@
   let total: GetTotal;
   let top10Ref: Top10Ref[] = [];
 
+  // onMount(async () => {
+  //   const tg = window.Telegram?.WebApp;
+
+  //   try {
+  //     if (tg) {
+  //       const user = tg?.initDataUnsafe?.user;
+
+  //       if (!user) return;
+
+  //       tg.ready();
+  //       tg.expand();
+  //     } else {
+  //       console.warn("Not running inside Telegram WebApp");
+  //       // if (env.PUBLIC_TG_BOT_LINK) window.location.href = env.PUBLIC_TG_BOT_LINK;
+  //     }
+
+  //     stats = await getStats();
+  //     total = await getTotal();
+  //     top10Ref = await getTop10Ref();
+  //   } catch (e) {
+  //     console.log(e);
+  //   }
+  // });
+
   onMount(async () => {
-    const tg = (window as any).Telegram?.WebApp;
-    if (tg) {
-      const user = tg.initDataUnsafe.user;
+    let tg = window.Telegram?.WebApp;
 
-      if (!user) return;
-
-      tg.ready();
-      tg.expand();
-    } else if (env.PUBLIC_TG_BOT_LINK) {
-      window.location.href = env.PUBLIC_TG_BOT_LINK;
+    if (!tg) {
+      console.warn("Mocking Telegram WebApp for local testing");
+      (window as any).Telegram = {
+        WebApp: {
+          initData: "mock_init_data",
+          initDataUnsafe: { user: { id: 123, username: "dev_user" } },
+          ready: () => console.log("Mock ready()"),
+          expand: () => console.log("Mock expand()"),
+        },
+      };
+      tg = window?.Telegram?.WebApp;
     }
 
-    stats = await getStats();
-    total = await getTotal();
-    top10Ref = await getTop10Ref();
+    try {
+      (tg as any).ready();
+      (tg as any).expand();
+
+      const user = tg?.initDataUnsafe?.user;
+      if (!user) {
+        console.warn("No Telegram user found");
+        return;
+      }
+
+      stats = await getStats();
+      total = await getTotal();
+      top10Ref = await getTop10Ref();
+    } catch (e) {
+      console.error("Error initializing Telegram WebApp:", e);
+    }
   });
 
   function resolveInitDataHeader(): string {
-    const tg = (window as any).Telegram?.WebApp;
+    const tg = window.Telegram?.WebApp;
     const urlParams = new URLSearchParams(window.location.search);
     const initDataFromUrl = urlParams.get("init_data") || "";
-    return tg && tg.initData ? tg.initData : initDataFromUrl || "";
+    return tg?.initData || initDataFromUrl || "mock_init_data";
   }
 
   async function getStats(): Promise<GetStats> {
@@ -78,7 +115,7 @@
         "X-Telegram-Init-Data": initData || "",
       },
     });
-    if (res.ok) throw new Error("Failed to fetch total");
+    if (!res.ok) throw new Error("Failed to fetch total");
     return (await res.json()) as GetTotal;
   }
 
