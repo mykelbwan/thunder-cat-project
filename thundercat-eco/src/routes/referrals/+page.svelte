@@ -30,7 +30,6 @@
   let top10Ref: Top10Ref[] = [];
 
   onMount(async () => {
-    console.log("base url:", BASE_URL);
     let tg = window.Telegram?.WebApp;
 
     if (tg) {
@@ -42,19 +41,14 @@
     const initData = getInitData();
 
     if (!initData) {
-      alert("This app must be opened in Telegram");
+      // alert("This app must be opened in Telegram");
       return;
     }
 
     try {
       stats = await getStats();
-      console.log(stats);
-
       total = await getTotal();
-      console.log(total);
-
       top10Ref = await getTop10Ref();
-      console.log(top10Ref);
     } catch (e) {
       console.error("Error referral page", e);
     }
@@ -80,8 +74,6 @@
     });
     if (!res.ok) throw new Error("Failed to fetch stats");
     const json = await res.json();
-    console.log("get stats:", json);
-
     return json.data as GetStats;
   }
 
@@ -97,8 +89,6 @@
     if (!res.ok) throw new Error("Failed to fetch total");
 
     const json = await res.json();
-    console.log("get total:", json);
-
     return json.data as GetTotal;
   }
 
@@ -114,8 +104,6 @@
     if (!res.ok) throw new Error("Failed to fetch top 10 ref");
 
     const json = await res.json();
-    console.log("top 10:", json);
-
     return json.data as Top10Ref[];
   }
 
@@ -129,21 +117,19 @@
 </script>
 
 <div
-  class="relative w-[360px] h-[800px] bg-gradient-to-b from-[#1C2936] from-0% to-[#181F26] to-100% font-[gilroy] ml-auto mr-auto overflow-hidden"
+  class="relative w-[360px] h-screen bg-gradient-to-b from-[#1C2936] from-0% to-[#181F26] to-100% font-[gilroy] mx-auto flex flex-col overflow-hidden"
 >
   <h2
     class="w-[97px] h-[29px] text-[#FFFFFF] font-semibold text-[24px] leading-[100%] text-center ml-auto mr-auto mt-8"
   >
     Referrals
   </h2>
-
   <div class="flex items-center text-center w-[360px] mt-1 ml-22">
     <span
       class="w-[89px] h-[13px] text-[#407AB5] text-[11px] font-semibold leading-[100%]"
     >
       Total referrals:
     </span>
-
     <img src={mascot} alt="currency" class="w-[10px] h-[9px] ml-[-5px]" />
     <span
       class=" text-[#407AB5] text-[13px] mt-1 font-semibold leading-[100%] tracking-[4%] ml-0.5"
@@ -155,14 +141,12 @@
       {/if}
     </span>
   </div>
-
   <div class="flex items-center text-center w-[360px] mt-1 ml-24">
     <span
       class="w-[89px] h-[13px] text-[#407AB5] text-[11px] font-semibold leading-[100%]"
     >
       Referral earnings:
     </span>
-
     <img src={blue_vector} alt="currency" class="w-[10px] h-[9px] ml-0.5" />
     <span
       class=" text-[#407AB5] text-[13px] font-semibold leading-[100%] tracking-[4%] ml-0.5"
@@ -174,7 +158,11 @@
       {/if}
     </span>
   </div>
-
+  <h2
+    class="text-[#FFFFFF] font-semibold text-[13px] leading-[100%] text-center mt-2 mb-[-1rem]"
+  >
+    Earn 5% on every referral earnings
+  </h2>
   <div
     class="w-[328px] h-[137px] rounded-[10px] bg-[#99CCFF1F] backdrop-blur-[24px] ml-auto mr-auto mt-7 flex flex-col items-center"
   >
@@ -183,80 +171,73 @@
     >
       Your invite link:
     </p>
-
     <p
-      class="w-[280px] h-[34px] text-[#A6B7C9] font-[figtree] font-[500] text-[14px] leading-[100%] mt-2.5"
+      class="w-[280px] h-[34px] text-[#A6B7C9] font-[figtree] font-[500] text-[14px] leading-[130%] mt-2.5 whitespace-normal break-words"
     >
       {#if stats}
         {stats.referral_link?.toLocaleString()}
       {/if}
     </p>
 
-    <button
-      onclick={handleCopy}
-      class="w-[91px] pt-[8px] pr-[16px] pb-[8px] pl-[16px] h-[32px] rounded-[8px] bg-[#056EE6] shadow-custom-1 shadow-custom-2 shadow-custom-3 shadow-custom-4 mt-2.5 mr-48"
-    >
-      {#if copied}
-        <span
-          transition:fade
-          class="absolute -top-[22px] left-1/2 -translate-x-1/2 text-[#4BA3FB] text-[12px] font-semibold"
-        >
-          Copied!
-        </span>
-      {/if}
-      <span
-        class="w-[59px] h-[16px] text-[#FFFFFF] font-semibold text-[13px] text-center leading-[100%] flex text-nowrap"
+    <div class="mb-3.5">
+      <button
+        onclick={handleCopy}
+        class="w-[91px] pt-[8px] pr-[16px] pb-[8px] pl-[16px] h-[32px] rounded-[8px] bg-[#056EE6] shadow-custom-1 shadow-custom-2 shadow-custom-3 shadow-custom-4 mr-48 mt-3"
       >
-        Copy Link
-      </span>
-    </button>
+        {#if copied}
+          <span
+            transition:fade
+            class="absolute -top-[22px] left-1/2 -translate-x-1/2 text-[#4BA3FB] text-[12px] font-semibold"
+          >
+            Copied!
+          </span>
+        {/if}
+        <span
+          class="w-[59px] h-[16px] text-[#FFFFFF] font-semibold text-[13px] text-center leading-[100%] flex text-nowrap"
+        >
+          Copy Link
+        </span>
+      </button>
+    </div>
   </div>
-
   <h2 class="text-white text-2xl mt-10 ml-4 mb-1">Your referrals:</h2>
 
-  {#each top10Ref as ref}
-    <div
-      class="w-[328px] h-[72px] ml-auto mr-auto rounded-[10px] bg-[#99CCFF1F] backdrop-blur-[24px] flex mb-2.5"
-    >
-      <img
-        src={mascot}
-        alt="mascot"
-        class="w-[48px] h-[48px] rounded-[2px] mt-[12px] ml-[12px]"
-      />
-      <div class="ml-[16px] flex flex-col">
-        <p
-          class="text-[#FFFFFF] font-semibold text-[14px] leading-[100%] mt-[14px]"
-        >
-          {#if ref}
-            User-{ref.user_id}
-          {/if}
-        </p>
+  <div class="flex-1 overflow-y-auto pb-[calc(7rem+16px)]">
+    {#each top10Ref as ref}
+      <div
+        class="w-[328px] h-[72px] mx-auto rounded-[10px] bg-[#99CCFF1F] backdrop-blur-[24px] flex mb-2.5"
+      >
+        <img
+          src={mascot}
+          alt="mascot"
+          class="w-[48px] h-[48px] rounded-[2px] mt-[12px] ml-[12px]"
+        />
+        <div class="ml-[16px] flex flex-col">
+          <p class="text-white font-semibold text-[14px] mt-[14px]">
+            {ref.referral_name || `User-${ref.user_id}`}
+          </p>
 
-        <div class="flex mt-2 text-center items-center">
-          <span
-            class="w-[89px] h-[13px] text-[#A6B7C9] font-semibold text-[11px] leading-[100%]"
+          <div
+            class="grid grid-cols-[auto_auto_auto] items-center mt-2 gap-x-1"
           >
-            Referral earnings:
-          </span>
-          <img
-            src={vector}
-            alt="game currency symbol"
-            class="scale-[Crop] w-[10px] h-[9px]"
-          />
-
-          <span
-            class="w-[46px] h-[13px] text-[#A6B7C9] font-semibold text-[11px] leading-[100%] tracking-[4%]"
-          >
-            {#if ref}
+            <span
+              class="text-[#A6B7C9] font-semibold text-[11px] whitespace-nowrap"
+            >
+              Referral earnings:
+            </span>
+            <img
+              src={vector}
+              alt="game currency symbol"
+              class="w-[10px] h-[9px]"
+            />
+            <span class="text-[#A6B7C9] font-semibold text-[11px] text-right">
               {ref.referral_earnings?.toLocaleString()}
-            {/if}
-          </span>
+            </span>
+          </div>
         </div>
       </div>
-    </div>
-  {/each}
-
-  <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[360px]">
-    <Nav />
+    {/each}
   </div>
+
+  <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[360px]"><Nav /></div>
 </div>

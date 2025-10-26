@@ -16,19 +16,6 @@ declare global {
       WebApp?: WebApp;
     };
   }
-
-  // interface TelegramWebApp {
-  //   initData?: string;
-  //   initDataUnsafe?: { user?: any };
-  //   ready?: () => void;
-  //   expand?: () => void;
-  // }
-
-  // interface Window {
-  //   Telegram?: {
-  //     WebApp?: TelegramWebApp;
-  //   };
-  // }
 }
 
 export {};

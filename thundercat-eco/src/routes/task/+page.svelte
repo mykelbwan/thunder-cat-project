@@ -1,5 +1,4 @@
 <script lang="ts">
-  // export const prerender = false;
   import currency from "../../public/currency.png";
   import CaretRight from "../../public/CaretRight.png";
   import Logo from "../../public/Logo.png";

@@ -4,10 +4,10 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [tailwindcss(), sveltekit()],
-  server: {
-    allowedHosts: ["familiarisingly-tinderlike-kenneth.ngrok-free.dev", "all"],
-  },
-  esbuild: {
-    drop: [], // normally ['console', 'debugger']
-  },
+  // server: {
+  //   allowedHosts: ["familiarisingly-tinderlike-kenneth.ngrok-free.dev", "all"],
+  // },
+  // esbuild: {
+  //   drop: [], // normally ['console', 'debugger']
+  // },
 });
