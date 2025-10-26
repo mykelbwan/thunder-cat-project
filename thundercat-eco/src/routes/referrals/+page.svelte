@@ -54,6 +54,20 @@
     }
   });
 
+  // Temporary mock data for UI testing
+  top10Ref = [
+    { user_id: 101, referral_name: "Alice", referral_earnings: 1530 },
+    { user_id: 102, referral_name: "Bob", referral_earnings: 9870 },
+    { user_id: 103, referral_name: "Charlie", referral_earnings: 450 },
+    { user_id: 104, referral_name: "Diana", referral_earnings: 12000 },
+    { user_id: 105, referral_name: "Eve", referral_earnings: 320 },
+    { user_id: 106, referral_name: "Frank", referral_earnings: 2750 },
+    { user_id: 107, referral_name: "Grace", referral_earnings: 8400 },
+    { user_id: 108, referral_name: "Henry", referral_earnings: 190 },
+    { user_id: 109, referral_name: "Isabella", referral_earnings: 6500 },
+    { user_id: 110, referral_name: "Jack", referral_earnings: 2999 },
+  ];
+
   function getInitData(): string | null {
     const tg = window.Telegram?.WebApp;
     if (tg && tg.initData && tg.initData.length > 0) {
@@ -202,7 +216,7 @@
   </div>
   <h2 class="text-white text-2xl mt-10 ml-4 mb-1">Your referrals:</h2>
 
-  <div class="flex-1 overflow-y-auto pb-[calc(7rem+16px)]">
+  <div class="flex-1 overflow-y-auto pb-[calc(7rem+16px)] scrollbar">
     {#each top10Ref as ref}
       <div
         class="w-[328px] h-[72px] mx-auto rounded-[10px] bg-[#99CCFF1F] backdrop-blur-[24px] flex mb-2.5"
@@ -241,3 +255,25 @@
 
   <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-[360px]"><Nav /></div>
 </div>
+
+<style>
+  .scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 9999px;
+  }
+  .scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.4);
+  }
+
+  /* Firefox */
+  .scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+  }
+</style>
