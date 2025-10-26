@@ -41,7 +41,7 @@
     const initData = getInitData();
 
     if (!initData) {
-      // alert("This app must be opened in Telegram");
+      alert("This app must be opened in Telegram");
       return;
     }
 
@@ -53,20 +53,6 @@
       console.error("Error referral page", e);
     }
   });
-
-  // Temporary mock data for UI testing
-  top10Ref = [
-    { user_id: 101, referral_name: "Alice", referral_earnings: 1530 },
-    { user_id: 102, referral_name: "Bob", referral_earnings: 9870 },
-    { user_id: 103, referral_name: "Charlie", referral_earnings: 450 },
-    { user_id: 104, referral_name: "Diana", referral_earnings: 12000 },
-    { user_id: 105, referral_name: "Eve", referral_earnings: 320 },
-    { user_id: 106, referral_name: "Frank", referral_earnings: 2750 },
-    { user_id: 107, referral_name: "Grace", referral_earnings: 8400 },
-    { user_id: 108, referral_name: "Henry", referral_earnings: 190 },
-    { user_id: 109, referral_name: "Isabella", referral_earnings: 6500 },
-    { user_id: 110, referral_name: "Jack", referral_earnings: 2999 },
-  ];
 
   function getInitData(): string | null {
     const tg = window.Telegram?.WebApp;
@@ -196,7 +182,7 @@
     <div class="mb-3.5">
       <button
         onclick={handleCopy}
-        class="w-[91px] pt-[8px] pr-[16px] pb-[8px] pl-[16px] h-[32px] rounded-[8px] bg-[#056EE6] shadow-custom-1 shadow-custom-2 shadow-custom-3 shadow-custom-4 mr-48 mt-3"
+        class="relative w-[91px] pt-[8px] pr-[16px] pb-[8px] pl-[16px] h-[32px] rounded-[8px] bg-[#056EE6] shadow-custom-1 shadow-custom-2 shadow-custom-3 shadow-custom-4 mr-48 mt-3.5"
       >
         {#if copied}
           <span

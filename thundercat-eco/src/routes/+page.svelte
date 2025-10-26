@@ -70,7 +70,7 @@
     const initData = getInitData();
 
     if (!initData) {
-      // alert("This app must be opened in Telegram");
+      alert("This app must be opened in Telegram");
       return;
     }
 
